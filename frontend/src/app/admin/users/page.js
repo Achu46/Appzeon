@@ -11,6 +11,7 @@ import {
   Avatar,
   Badge,
   Button,
+  Card,
   ConfirmDialog,
   DataTable,
   EmptyState,
@@ -157,9 +158,9 @@ function UsersContent({ currentUser }) {
       key: "name",
       header: "User",
       render: (u) => (
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0 max-w-full">
           <Avatar name={u.name} src={u.avatar_url} size="sm" />
-          <div className="min-w-0">
+          <div className="min-w-0 max-w-[180px] sm:max-w-none">
             <p className="font-semibold text-foreground truncate">{u.name}</p>
             <p className="text-xs text-muted truncate">{u.email}</p>
           </div>
@@ -201,44 +202,46 @@ function UsersContent({ currentUser }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
-          <div className="w-full sm:w-64">
-            <Input
-              value={search}
-              onChange={(e) => {
-                setPage(1);
-                setSearch(e.target.value);
-              }}
-              placeholder="Search name or email..."
-              leftIcon={Search}
-              aria-label="Search users"
-            />
+      <Card padding="p-3.5 sm:p-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="grid grid-cols-1 sm:flex sm:items-center gap-2.5 flex-1 min-w-0">
+            <div className="w-full sm:w-64">
+              <Input
+                value={search}
+                onChange={(e) => {
+                  setPage(1);
+                  setSearch(e.target.value);
+                }}
+                placeholder="Search name or email..."
+                leftIcon={Search}
+                aria-label="Search users"
+              />
+            </div>
+            <div className="w-full sm:w-48">
+              <Select
+                value={roleFilter}
+                onChange={(e) => {
+                  setPage(1);
+                  setRoleFilter(e.target.value);
+                }}
+                aria-label="Filter users by role"
+              >
+                <option value="">All Roles</option>
+                {ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
-          <div className="w-full sm:w-48">
-            <Select
-              value={roleFilter}
-              onChange={(e) => {
-                setPage(1);
-                setRoleFilter(e.target.value);
-              }}
-              aria-label="Filter users by role"
-            >
-              <option value="">All Roles</option>
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
 
-        <Button onClick={openCreateModal}>
-          <Plus className="h-4 w-4" />
-          Add User
-        </Button>
-      </div>
+          <Button size="sm" onClick={openCreateModal} className="w-full sm:w-auto shrink-0">
+            <Plus className="h-4 w-4" />
+            Add User
+          </Button>
+        </div>
+      </Card>
 
       {isLoading ? (
         <TableSkeleton />
@@ -303,11 +306,11 @@ function UsersContent({ currentUser }) {
             Account Active
           </label>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+            <Button variant="secondary" onClick={() => setModalOpen(false)} className="w-full sm:w-auto">
               Cancel
             </Button>
-            <Button type="submit" loading={saving}>
+            <Button type="submit" loading={saving} className="w-full sm:w-auto">
               Save User
             </Button>
           </div>

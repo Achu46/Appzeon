@@ -124,7 +124,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       {/* Sticky Glass Navbar */}
       <header className="sticky top-0 z-40 glass-card border-b border-border">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
@@ -211,18 +211,33 @@ export default function LandingPage() {
               How it works
             </a>
             <div className="flex flex-col gap-2 pt-2 border-t border-border">
-              <Link
-                href="/login"
-                className="flex h-11 items-center justify-center rounded-xl border border-border bg-surface-2 text-sm font-semibold"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className="flex h-11 items-center justify-center rounded-xl primary-gradient text-sm font-semibold text-white"
-              >
-                Get Started
-              </Link>
+              {dashHref ? (
+                <Link
+                  href={dashHref}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl primary-gradient text-sm font-semibold text-white"
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  Go to Dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex h-11 items-center justify-center rounded-xl border border-border bg-surface-2 text-sm font-semibold"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex h-11 items-center justify-center rounded-xl primary-gradient text-sm font-semibold text-white"
+                  >
+                    Get Started
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         ) : null}
@@ -255,17 +270,17 @@ export default function LandingPage() {
               analytics.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <Link
                 href={dashHref || "/register"}
-                className="inline-flex h-12 items-center gap-2 rounded-xl primary-gradient px-6 text-sm font-semibold text-white shadow-md hover:opacity-95 transition-opacity"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl primary-gradient px-6 text-sm font-semibold text-white shadow-md hover:opacity-95 transition-opacity"
               >
                 {dashHref ? "Open Workspace" : "Get Started Free"}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/login"
-                className="inline-flex h-12 items-center gap-2 rounded-xl border border-border bg-surface px-6 text-sm font-semibold text-foreground hover:bg-surface-2 transition-colors"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-6 text-sm font-semibold text-foreground hover:bg-surface-2 transition-colors"
               >
                 Sign In to Demo
               </Link>
@@ -288,7 +303,7 @@ export default function LandingPage() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.4 }}
-          className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4"
+          className="mt-12 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
         >
           {[
             { value: "3 Roles", label: "Admin, PM & Developer RBAC" },
@@ -418,7 +433,7 @@ export default function LandingPage() {
           </div>
 
           {/* Dashboard Preview Mockup */}
-          <div className="mt-14 rounded-3xl border border-border bg-surface p-6 sm:p-8 shadow-lg">
+          <div className="mt-12 sm:mt-14 rounded-3xl border border-border bg-surface p-5 sm:p-8 shadow-lg">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 mb-6">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-primary">
@@ -433,7 +448,7 @@ export default function LandingPage() {
                 Synced Live
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {[
                 { label: "Active Projects", val: "14" },
                 { label: "Tasks Completed", val: "128" },
@@ -451,9 +466,9 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Banner */}
-      <section className="py-16">
+      <section className="py-12 sm:py-16">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="rounded-3xl primary-gradient p-8 sm:p-12 text-center text-white shadow-xl">
+          <div className="rounded-3xl primary-gradient p-6 sm:p-12 text-center text-white shadow-xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Ready to streamline your team&apos;s delivery?
             </h2>
@@ -461,17 +476,17 @@ export default function LandingPage() {
               Create a Developer account in seconds or sign in with the seeded Admin, PM,
               and Developer workspace accounts.
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <div className="mt-6 flex flex-col sm:flex-row flex-wrap justify-center gap-3">
               <Link
                 href="/register"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 transition-colors"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 transition-colors"
               >
                 Create Account
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/login"
-                className="inline-flex h-11 items-center rounded-xl border border-white/30 bg-white/10 px-6 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
               >
                 Sign In
               </Link>
@@ -482,8 +497,8 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-border bg-surface py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-muted">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4 text-xs text-muted text-center sm:text-left">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3">
             <AppLogo />
             <span>· Project & Team Management Platform</span>
           </div>

@@ -56,7 +56,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-background text-foreground grid grid-cols-1 lg:grid-cols-2">
       {/* LEFT: Login Form */}
-      <div className="flex flex-col justify-between p-6 sm:p-10 lg:p-14">
+      <div className="flex flex-col justify-between p-4 sm:p-10 lg:p-14">
         <div className="flex items-center justify-between gap-3">
           <Link
             href="/"
@@ -112,7 +112,7 @@ export default function LoginPage() {
               {...register("password")}
             />
 
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <label className="inline-flex items-center gap-2 text-muted cursor-pointer">
                 <input
                   type="checkbox"
@@ -145,7 +145,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <p className="text-xs text-muted text-center lg:text-left">
+        <p className="text-xs text-muted text-center lg:text-left break-words">
           Demo: admin@appzeon.com / Admin123! · pm@appzeon.com / Manager123! · dev1@appzeon.com / Dev123!
         </p>
       </div>

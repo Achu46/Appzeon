@@ -66,12 +66,12 @@ export default function DataTable({
               {columns.map((col) => (
                 <div
                   key={col.key}
-                  className="flex items-start justify-between gap-3 text-sm border-b border-border/50 last:border-b-0 pb-2 last:pb-0"
+                  className="flex items-start justify-between gap-3 text-sm border-b border-border/50 last:border-b-0 pb-2.5 last:pb-0"
                 >
-                  <span className="text-xs font-semibold uppercase tracking-wide text-muted shrink-0">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-muted shrink-0 pt-0.5">
                     {col.header}
                   </span>
-                  <div className="text-right text-foreground min-w-0">
+                  <div className="flex flex-wrap justify-end text-right text-foreground min-w-0 break-words">
                     {col.render ? col.render(row) : row[col.key]}
                   </div>
                 </div>

@@ -6,13 +6,16 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import toast from "react-hot-toast";
 import {
   Calendar,
+  ChevronDown,
   Eye,
   FolderKanban,
   LayoutGrid,
   List,
   Pencil,
   Plus,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -126,9 +129,13 @@ function ProjectsContent({ currentUser }) {
 
   const [viewMode, setViewMode] = useState("grid");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [managerFilter, setManagerFilter] = useState("");
+  const [sortOption, setSortOption] = useState("created_at:desc");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
@@ -151,12 +158,26 @@ function ProjectsContent({ currentUser }) {
     return () => clearTimeout(timer);
   }, [search]);
 
+  const [sortBy, sortOrder] = sortOption.split(":");
+
   const { data, isLoading } = useQuery({
-    queryKey: ["projects", { page, search: debouncedSearch, status: statusFilter }],
+    queryKey: [
+      "projects",
+      {
+        page,
+        pageSize,
+        search: debouncedSearch,
+        status: statusFilter,
+        managerId: managerFilter,
+        sortBy,
+        sortOrder,
+      },
+    ],
     queryFn: async () => {
-      const params = { page, page_size: 10 };
+      const params = { page, page_size: pageSize, sort_by: sortBy, sort_order: sortOrder };
       if (debouncedSearch) params.search = debouncedSearch;
       if (statusFilter) params.status = statusFilter;
+      if (managerFilter) params.manager_id = Number(managerFilter);
       const res = await api.get("/api/projects", { params });
       return res.data;
     },
@@ -164,6 +185,25 @@ function ProjectsContent({ currentUser }) {
     staleTime: 30 * 1000,
     refetchInterval: modalOpen || deleteTarget ? false : 25 * 1000,
   });
+
+  const hasActiveFilters = Boolean(
+    debouncedSearch || statusFilter || managerFilter || sortOption !== "created_at:desc"
+  );
+
+  const activeFilterCount = [
+    statusFilter,
+    managerFilter,
+    sortOption !== "created_at:desc",
+  ].filter(Boolean).length;
+
+  const resetFilters = () => {
+    setPage(1);
+    setSearch("");
+    setDebouncedSearch("");
+    setStatusFilter("");
+    setManagerFilter("");
+    setSortOption("created_at:desc");
+  };
 
   const { data: managers = [] } = useQuery({
     queryKey: ["users", "managers"],
@@ -370,9 +410,40 @@ function ProjectsContent({ currentUser }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
-          <div className="w-full sm:w-64">
+      <Card padding="p-3.5 sm:p-4">
+        <div className="flex items-center justify-between gap-2">
+          <Tabs
+            activeTab={viewMode}
+            onChange={setViewMode}
+            tabs={[
+              { value: "grid", label: "Grid", icon: LayoutGrid },
+              { value: "list", label: "List", icon: List },
+            ]}
+          />
+
+          <div className="flex items-center gap-2 shrink-0">
+            {hasActiveFilters ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={resetFilters}
+                className="hidden sm:inline-flex"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Clear Filters
+              </Button>
+            ) : null}
+            {isAdmin ? (
+              <Button size="sm" onClick={openCreateModal}>
+                <Plus className="h-4 w-4" />
+                New Project
+              </Button>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="mt-3 flex items-center gap-2">
+          <div className="flex-1 min-w-0">
             <Input
               value={search}
               onChange={(e) => {
@@ -384,40 +455,98 @@ function ProjectsContent({ currentUser }) {
               aria-label="Search projects"
             />
           </div>
-          <div className="w-full sm:w-44">
+
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            aria-expanded={mobileFiltersOpen}
+            className={`sm:hidden inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors focus-ring ${
+              mobileFiltersOpen || activeFilterCount > 0
+                ? "border-primary/40 bg-primary/10 text-primary"
+                : "border-border bg-surface text-foreground hover:bg-surface-2"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Filters</span>
+            {activeFilterCount > 0 ? (
+              <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full primary-gradient px-1 text-[10px] font-bold text-white">
+                {activeFilterCount}
+              </span>
+            ) : null}
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                mobileFiltersOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        </div>
+
+        <div
+          className={`mt-2.5 ${
+            mobileFiltersOpen ? "grid" : "hidden sm:grid"
+          } grid-cols-2 ${isAdmin ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-2.5`}
+        >
+          <Select
+            value={statusFilter}
+            onChange={(e) => {
+              setPage(1);
+              setStatusFilter(e.target.value);
+            }}
+            aria-label="Filter projects by status"
+          >
+            <option value="">All Statuses</option>
+            {PROJECT_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </Select>
+
+          {isAdmin ? (
             <Select
-              value={statusFilter}
+              value={managerFilter}
               onChange={(e) => {
                 setPage(1);
-                setStatusFilter(e.target.value);
+                setManagerFilter(e.target.value);
               }}
-              aria-label="Filter projects by status"
+              aria-label="Filter projects by manager"
             >
-              <option value="">All Statuses</option>
-              {PROJECT_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
+              <option value="">All Project Managers</option>
+              {managers.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
                 </option>
               ))}
             </Select>
-          </div>
-          <Tabs
-            activeTab={viewMode}
-            onChange={setViewMode}
-            tabs={[
-              { value: "grid", label: "Grid", icon: LayoutGrid },
-              { value: "list", label: "List", icon: List },
-            ]}
-          />
-        </div>
+          ) : null}
 
-        {isAdmin ? (
-          <Button onClick={openCreateModal}>
-            <Plus className="h-4 w-4" />
-            New Project
-          </Button>
-        ) : null}
-      </div>
+          <div className={isAdmin ? "col-span-2 sm:col-span-1" : ""}>
+            <Select
+              value={sortOption}
+              onChange={(e) => {
+                setPage(1);
+                setSortOption(e.target.value);
+              }}
+              aria-label="Sort projects"
+            >
+              <option value="created_at:desc">Newest First</option>
+              <option value="created_at:asc">Oldest First</option>
+              <option value="name:asc">Name (A–Z)</option>
+              <option value="end_date:asc">End Date (Earliest)</option>
+              <option value="start_date:asc">Start Date (Earliest)</option>
+            </Select>
+          </div>
+
+          {hasActiveFilters ? (
+            <div className="col-span-2 flex justify-end sm:hidden">
+              <Button size="sm" variant="ghost" onClick={resetFilters}>
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset Filters
+              </Button>
+            </div>
+          ) : null}
+        </div>
+      </Card>
 
       {isLoading ? (
         viewMode === "list" ? <TableSkeleton /> : <CardGridSkeleton />
@@ -442,7 +571,17 @@ function ProjectsContent({ currentUser }) {
       ) : viewMode === "list" ? (
         <>
           <DataTable columns={columns} data={projects} />
-          <Pagination page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPage(1);
+              setPageSize(size);
+            }}
+          />
         </>
       ) : (
         <>
@@ -457,7 +596,17 @@ function ProjectsContent({ currentUser }) {
               />
             ))}
           </div>
-          <Pagination page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPage(1);
+              setPageSize(size);
+            }}
+          />
         </>
       )}
 
@@ -548,11 +697,11 @@ function ProjectsContent({ currentUser }) {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+            <Button variant="secondary" onClick={() => setModalOpen(false)} className="w-full sm:w-auto">
               Cancel
             </Button>
-            <Button type="submit" loading={saving}>
+            <Button type="submit" loading={saving} className="w-full sm:w-auto">
               Save Project
             </Button>
           </div>

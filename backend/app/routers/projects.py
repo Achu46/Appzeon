@@ -98,6 +98,7 @@ def list_projects(
     page_size: int = Query(10, ge=1, le=100),
     search: Optional[str] = Query(None),
     status_filter: Optional[ProjectStatus] = Query(None, alias="status"),
+    manager_id: Optional[int] = Query(None),
     sort_by: str = Query("created_at", pattern="^(created_at|name|start_date|end_date|status)$"),
     sort_order: str = Query("desc", pattern="^(asc|desc)$"),
     db: Session = Depends(get_db),
@@ -112,6 +113,7 @@ def list_projects(
         page_size=page_size,
         search=search or "",
         status=status_filter.value if status_filter else "",
+        manager_id=manager_id or "",
         sort_by=sort_by,
         sort_order=sort_order,
     )
@@ -133,6 +135,8 @@ def list_projects(
             stmt = stmt.where(or_(Project.name.ilike(pattern), Project.description.ilike(pattern)))
         if status_filter is not None:
             stmt = stmt.where(Project.status == status_filter)
+        if manager_id is not None and current_user.role == UserRole.ADMIN:
+            stmt = stmt.where(Project.manager_id == manager_id)
 
         sort_col = getattr(Project, sort_by)
         order_expr = sort_col.asc().nullslast() if sort_order == "asc" else sort_col.desc().nullslast()

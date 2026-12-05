@@ -42,7 +42,7 @@ export default function AuthShowcasePanel({
   subtext = "One unified workspace for Admins, Project Managers, and Developers.",
 }) {
   return (
-    <div className="relative flex flex-col justify-between overflow-hidden primary-gradient p-8 sm:p-10 lg:p-12 text-white">
+    <div className="relative flex flex-col justify-between overflow-hidden primary-gradient p-6 sm:p-10 lg:p-12 text-white">
       <div
         className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10 blur-3xl"
         aria-hidden="true"

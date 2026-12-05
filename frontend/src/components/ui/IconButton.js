@@ -26,7 +26,7 @@ export default function IconButton({
         onClick={onClick}
         disabled={disabled}
         aria-label={label}
-        className={`inline-flex h-9 w-9 min-h-[36px] min-w-[36px] sm:h-9 sm:w-9 items-center justify-center rounded-lg border transition-colors duration-200 focus-ring disabled:opacity-40 disabled:cursor-not-allowed ${
+        className={`inline-flex h-11 w-11 min-h-[44px] min-w-[44px] sm:h-9 sm:w-9 sm:min-h-[36px] sm:min-w-[36px] items-center justify-center rounded-lg border transition-colors duration-200 focus-ring disabled:opacity-40 disabled:cursor-not-allowed shrink-0 ${
           VARIANTS[variant] || VARIANTS.default
         } ${className}`}
       >

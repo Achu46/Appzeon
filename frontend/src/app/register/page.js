@@ -87,7 +87,7 @@ export default function RegisterPage() {
       />
 
       {/* RIGHT (Desktop) / TOP (Mobile): Registration Form */}
-      <div className="flex flex-col justify-between p-6 sm:p-10 lg:p-14">
+      <div className="flex flex-col justify-between p-4 sm:p-10 lg:p-14">
         <div className="flex items-center justify-between gap-3">
           <Link
             href="/"

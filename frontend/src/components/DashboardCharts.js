@@ -45,7 +45,7 @@ export default function DashboardCharts({
   const barTitle = priorityChart.length > 0 ? "Tasks by Priority" : "Tasks by Project";
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 mt-6">
       {/* 1. Task Status Donut */}
       <ChartCard title="Task Status Donut" subtitle="Distribution across workflow states">
         {hasStatusData ? (

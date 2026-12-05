@@ -6,6 +6,35 @@ export function getDashboardEndpoint(role) {
   return "/api/dashboards/developer";
 }
 
+const DEFAULT_TASKS_KEY = [
+  "tasks",
+  {
+    page: 1,
+    pageSize: 10,
+    search: "",
+    status: "",
+    priority: "",
+    project_id: "",
+    assigned_to: "",
+    overdue: false,
+    sortBy: "due_date",
+    sortOrder: "asc",
+  },
+];
+
+const DEFAULT_PROJECTS_KEY = [
+  "projects",
+  {
+    page: 1,
+    pageSize: 10,
+    search: "",
+    status: "",
+    managerId: "",
+    sortBy: "created_at",
+    sortOrder: "desc",
+  },
+];
+
 export function prefetchWorkspaceData(queryClient, role) {
   if (!queryClient || !role) return;
 
@@ -17,18 +46,7 @@ export function prefetchWorkspaceData(queryClient, role) {
   });
 
   queryClient.prefetchQuery({
-    queryKey: [
-      "tasks",
-      {
-        page: 1,
-        search: "",
-        status: "",
-        priority: "",
-        project_id: "",
-        overdue: false,
-        sortOrder: "asc",
-      },
-    ],
+    queryKey: DEFAULT_TASKS_KEY,
     queryFn: () =>
       api
         .get("/api/tasks", {
@@ -40,9 +58,13 @@ export function prefetchWorkspaceData(queryClient, role) {
 
   if (role === "Admin" || role === "Project Manager") {
     queryClient.prefetchQuery({
-      queryKey: ["projects", { page: 1, search: "", status: "" }],
+      queryKey: DEFAULT_PROJECTS_KEY,
       queryFn: () =>
-        api.get("/api/projects", { params: { page: 1, page_size: 10 } }).then((r) => r.data),
+        api
+          .get("/api/projects", {
+            params: { page: 1, page_size: 10, sort_by: "created_at", sort_order: "desc" },
+          })
+          .then((r) => r.data),
       staleTime: 30 * 1000,
     });
   }
@@ -69,18 +91,7 @@ export function prefetchForHref(queryClient, href, role) {
     });
   } else if (href === "/tasks") {
     queryClient.prefetchQuery({
-      queryKey: [
-        "tasks",
-        {
-          page: 1,
-          search: "",
-          status: "",
-          priority: "",
-          project_id: "",
-          overdue: false,
-          sortOrder: "asc",
-        },
-      ],
+      queryKey: DEFAULT_TASKS_KEY,
       queryFn: () =>
         api
           .get("/api/tasks", {
@@ -91,9 +102,13 @@ export function prefetchForHref(queryClient, href, role) {
     });
   } else if (href === "/projects") {
     queryClient.prefetchQuery({
-      queryKey: ["projects", { page: 1, search: "", status: "" }],
+      queryKey: DEFAULT_PROJECTS_KEY,
       queryFn: () =>
-        api.get("/api/projects", { params: { page: 1, page_size: 10 } }).then((r) => r.data),
+        api
+          .get("/api/projects", {
+            params: { page: 1, page_size: 10, sort_by: "created_at", sort_order: "desc" },
+          })
+          .then((r) => r.data),
       staleTime: 30 * 1000,
     });
   } else if (href === "/admin/users") {

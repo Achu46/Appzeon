@@ -14,7 +14,7 @@ const CHART_BARS = [38, 56, 48, 72, 64, 88, 96];
 
 export default function HeroAnimatedShowcase() {
   return (
-    <div className="relative w-full min-h-[380px] sm:min-h-[440px] flex items-center justify-center p-4 sm:p-6">
+    <div className="relative w-full min-h-[340px] sm:min-h-[440px] flex items-center justify-center px-0 py-2 sm:p-6">
       {/* Ambient glowing backdrop */}
       <motion.div
         aria-hidden="true"
@@ -36,9 +36,9 @@ export default function HeroAnimatedShowcase() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="relative z-10 rounded-3xl border border-border bg-surface/95 backdrop-blur-xl p-5 sm:p-6 shadow-2xl"
+          className="relative z-10 rounded-3xl border border-border bg-surface/95 backdrop-blur-xl p-4 sm:p-6 shadow-2xl"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl primary-gradient text-white shadow-sm">
                 <FolderKanban className="h-5 w-5 stroke-[1.8]" />

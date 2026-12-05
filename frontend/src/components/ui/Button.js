@@ -19,9 +19,9 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: "h-9 px-3 text-xs rounded-lg gap-1.5",
-  md: "h-10 px-4 text-sm rounded-xl gap-2",
-  lg: "h-11 px-5 text-sm rounded-xl gap-2",
+  sm: "min-h-[44px] sm:min-h-0 h-11 sm:h-9 px-3 text-xs rounded-lg gap-1.5",
+  md: "min-h-[44px] sm:min-h-0 h-11 sm:h-10 px-4 text-sm rounded-xl gap-2",
+  lg: "min-h-[44px] h-11 px-5 text-sm rounded-xl gap-2",
 };
 
 const Button = forwardRef(function Button(

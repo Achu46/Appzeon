@@ -9,6 +9,7 @@ import {
   AlertTriangle,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   Eye,
   LayoutGrid,
   List,
@@ -16,8 +17,10 @@ import {
   Pencil,
   Play,
   Plus,
+  RotateCcw,
   Search,
   Send,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -72,7 +75,7 @@ const TaskGridCard = memo(function TaskGridCard({ t, actions }) {
         <div>
           <Link
             href={`/tasks/${t.id}`}
-            className="text-base font-bold text-foreground hover:text-primary hover:underline line-clamp-2"
+            className="text-base font-bold text-foreground hover:text-primary hover:underline line-clamp-2 break-words"
           >
             {t.title}
           </Link>
@@ -87,7 +90,7 @@ const TaskGridCard = memo(function TaskGridCard({ t, actions }) {
       </div>
 
       <div className="space-y-3 pt-3 border-t border-border/70">
-        <div className="flex items-center justify-between text-xs text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
           <div className="flex items-center gap-2 min-w-0">
             {t.assignee ? (
               <>
@@ -126,13 +129,16 @@ function TasksContent({ currentUser }) {
   const [updatingTaskId, setUpdatingTaskId] = useState(null);
 
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState(initialSearch);
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [projectFilter, setProjectFilter] = useState(initialProjectId);
+  const [assigneeFilter, setAssigneeFilter] = useState("");
   const [overdueOnly, setOverdueOnly] = useState(false);
-  const [sortOrder, setSortOrder] = useState("asc");
+  const [sortOption, setSortOption] = useState("due_date:asc");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
@@ -161,20 +167,36 @@ function TasksContent({ currentUser }) {
     return () => clearTimeout(timer);
   }, [search]);
 
+  const [sortBy, sortOrder] = sortOption.split(":");
+
   const tasksQueryKey = useMemo(
     () => [
       "tasks",
       {
         page,
+        pageSize,
         search: debouncedSearch,
         status: statusFilter,
         priority: priorityFilter,
         project_id: projectFilter,
+        assigned_to: assigneeFilter,
         overdue: overdueOnly,
+        sortBy,
         sortOrder,
       },
     ],
-    [page, debouncedSearch, statusFilter, priorityFilter, projectFilter, overdueOnly, sortOrder]
+    [
+      page,
+      pageSize,
+      debouncedSearch,
+      statusFilter,
+      priorityFilter,
+      projectFilter,
+      assigneeFilter,
+      overdueOnly,
+      sortBy,
+      sortOrder,
+    ]
   );
 
   const { data, isLoading } = useQuery({
@@ -182,14 +204,15 @@ function TasksContent({ currentUser }) {
     queryFn: async () => {
       const params = {
         page,
-        page_size: 10,
-        sort_by: "due_date",
+        page_size: pageSize,
+        sort_by: sortBy,
         sort_order: sortOrder,
       };
       if (debouncedSearch) params.search = debouncedSearch;
       if (statusFilter) params.status = statusFilter;
       if (priorityFilter) params.priority = priorityFilter;
       if (projectFilter) params.project_id = Number(projectFilter);
+      if (assigneeFilter) params.assigned_to = Number(assigneeFilter);
       if (overdueOnly) params.overdue = true;
       const res = await api.get("/api/tasks", { params });
       return res.data;
@@ -198,6 +221,37 @@ function TasksContent({ currentUser }) {
     staleTime: 30 * 1000,
     refetchInterval: modalOpen || deleteTarget ? false : 20 * 1000,
   });
+
+  const hasActiveFilters = Boolean(
+    debouncedSearch ||
+      statusFilter ||
+      priorityFilter ||
+      projectFilter ||
+      assigneeFilter ||
+      overdueOnly ||
+      sortOption !== "due_date:asc"
+  );
+
+  const activeFilterCount = [
+    statusFilter,
+    priorityFilter,
+    projectFilter,
+    assigneeFilter,
+    overdueOnly,
+    sortOption !== "due_date:asc",
+  ].filter(Boolean).length;
+
+  const resetFilters = () => {
+    setPage(1);
+    setSearch("");
+    setDebouncedSearch("");
+    setStatusFilter("");
+    setPriorityFilter("");
+    setProjectFilter("");
+    setAssigneeFilter("");
+    setOverdueOnly(false);
+    setSortOption("due_date:asc");
+  };
 
   const { data: projectsData } = useQuery({
     queryKey: ["projects", "options"],
@@ -491,28 +545,29 @@ function TasksContent({ currentUser }) {
             {inProgressTasks.map((t) => (
               <div
                 key={t.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-2.5"
               >
-                <div className="text-sm">
+                <div className="text-sm min-w-0">
                   <Link
                     href={`/tasks/${t.id}`}
-                    className="font-semibold text-primary hover:underline"
+                    className="font-semibold text-primary hover:underline break-words"
                   >
                     {t.title}
                   </Link>
-                  <span className="ml-2 text-xs text-muted">
+                  <span className="block sm:inline sm:ml-2 text-xs text-muted">
                     ({t.project_name || `Project #${t.project_id}`})
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Link href={`/tasks/${t.id}`}>
-                    <Button size="sm" variant="secondary">
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
+                  <Link href={`/tasks/${t.id}`} className="flex-1 sm:flex-initial">
+                    <Button size="sm" variant="secondary" className="w-full sm:w-auto">
                       Details
                     </Button>
                   </Link>
                   <Button
                     size="sm"
                     variant="warning"
+                    className="flex-1 sm:flex-initial"
                     loading={updatingTaskId === t.id}
                     onClick={() => handleQuickStatus(t, "In Review")}
                   >
@@ -526,9 +581,40 @@ function TasksContent({ currentUser }) {
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
-          <div className="w-full sm:w-56">
+      <Card padding="p-3.5 sm:p-4">
+        <div className="flex items-center justify-between gap-2">
+          <Tabs
+            activeTab={viewMode}
+            onChange={setViewMode}
+            tabs={[
+              { value: "table", label: "Table", icon: List },
+              { value: "grid", label: "Grid", icon: LayoutGrid },
+            ]}
+          />
+
+          <div className="flex items-center gap-2 shrink-0">
+            {hasActiveFilters ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={resetFilters}
+                className="hidden sm:inline-flex"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Clear Filters
+              </Button>
+            ) : null}
+            {canManageTasks ? (
+              <Button size="sm" onClick={openCreateModal}>
+                <Plus className="h-4 w-4" />
+                New Task
+              </Button>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="mt-3 flex items-center gap-2">
+          <div className="flex-1 min-w-0">
             <Input
               value={search}
               onChange={(e) => {
@@ -541,104 +627,153 @@ function TasksContent({ currentUser }) {
             />
           </div>
 
-          <div className="w-40">
-            <Select
-              value={statusFilter}
-              onChange={(e) => {
-                setPage(1);
-                setStatusFilter(e.target.value);
-              }}
-              aria-label="Filter by status"
-            >
-              <option value="">All Statuses</option>
-              {TASK_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          <div className="w-36">
-            <Select
-              value={priorityFilter}
-              onChange={(e) => {
-                setPage(1);
-                setPriorityFilter(e.target.value);
-              }}
-              aria-label="Filter by priority"
-            >
-              <option value="">All Priorities</option>
-              {TASK_PRIORITIES.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          <div className="w-44">
-            <Select
-              value={projectFilter}
-              onChange={(e) => {
-                setPage(1);
-                setProjectFilter(e.target.value);
-              }}
-              aria-label="Filter by project"
-            >
-              <option value="">All Projects</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          <div className="w-44">
-            <Select
-              value={sortOrder}
-              onChange={(e) => {
-                setPage(1);
-                setSortOrder(e.target.value);
-              }}
-              aria-label="Sort by due date"
-            >
-              <option value="asc">Due Date (Earliest)</option>
-              <option value="desc">Due Date (Latest)</option>
-            </Select>
-          </div>
-
-          <label className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3 text-xs font-medium text-foreground cursor-pointer">
-            <input
-              type="checkbox"
-              checked={overdueOnly}
-              onChange={(e) => {
-                setPage(1);
-                setOverdueOnly(e.target.checked);
-              }}
-              className="h-4 w-4 rounded border-border text-primary"
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            aria-expanded={mobileFiltersOpen}
+            className={`sm:hidden inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors focus-ring ${
+              mobileFiltersOpen || activeFilterCount > 0
+                ? "border-primary/40 bg-primary/10 text-primary"
+                : "border-border bg-surface text-foreground hover:bg-surface-2"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Filters</span>
+            {activeFilterCount > 0 ? (
+              <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full primary-gradient px-1 text-[10px] font-bold text-white">
+                {activeFilterCount}
+              </span>
+            ) : null}
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                mobileFiltersOpen ? "rotate-180" : ""
+              }`}
             />
-            Overdue only
-          </label>
-
-          <Tabs
-            activeTab={viewMode}
-            onChange={setViewMode}
-            tabs={[
-              { value: "table", label: "Table", icon: List },
-              { value: "grid", label: "Grid", icon: LayoutGrid },
-            ]}
-          />
+          </button>
         </div>
 
-        {canManageTasks ? (
-          <Button onClick={openCreateModal}>
-            <Plus className="h-4 w-4" />
-            New Task
-          </Button>
-        ) : null}
-      </div>
+        <div
+          className={`mt-2.5 ${
+            mobileFiltersOpen ? "grid" : "hidden sm:grid"
+          } grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5`}
+        >
+          <Select
+            value={statusFilter}
+            onChange={(e) => {
+              setPage(1);
+              setStatusFilter(e.target.value);
+            }}
+            aria-label="Filter by status"
+          >
+            <option value="">All Statuses</option>
+            {TASK_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            value={priorityFilter}
+            onChange={(e) => {
+              setPage(1);
+              setPriorityFilter(e.target.value);
+            }}
+            aria-label="Filter by priority"
+          >
+            <option value="">All Priorities</option>
+            {TASK_PRIORITIES.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            value={projectFilter}
+            onChange={(e) => {
+              setPage(1);
+              setProjectFilter(e.target.value);
+            }}
+            aria-label="Filter by project"
+          >
+            <option value="">All Projects</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </Select>
+
+          {canManageTasks ? (
+            <Select
+              value={assigneeFilter}
+              onChange={(e) => {
+                setPage(1);
+                setAssigneeFilter(e.target.value);
+              }}
+              aria-label="Filter by developer"
+            >
+              <option value="">All Assignees</option>
+              {developers.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </Select>
+          ) : null}
+
+          <div className={canManageTasks ? "col-span-2 sm:col-span-1" : ""}>
+            <Select
+              value={sortOption}
+              onChange={(e) => {
+                setPage(1);
+                setSortOption(e.target.value);
+              }}
+              aria-label="Sort tasks"
+            >
+              <option value="due_date:asc">Due Date (Earliest)</option>
+              <option value="due_date:desc">Due Date (Latest)</option>
+              <option value="created_at:desc">Newest First</option>
+              <option value="priority:desc">Priority</option>
+              <option value="title:asc">Title (A–Z)</option>
+            </Select>
+          </div>
+
+          <div className="col-span-2 sm:col-span-3 lg:col-span-5 flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <label
+              className={`inline-flex h-10 sm:h-9 items-center gap-2 rounded-xl border px-3 text-xs font-medium cursor-pointer transition-colors ${
+                overdueOnly
+                  ? "border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400"
+                  : "border-border bg-surface-2/50 text-foreground"
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={overdueOnly}
+                onChange={(e) => {
+                  setPage(1);
+                  setOverdueOnly(e.target.checked);
+                }}
+                className="h-4 w-4 rounded border-border text-primary"
+              />
+              Overdue tasks only
+            </label>
+
+            {hasActiveFilters ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={resetFilters}
+                className="sm:hidden"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      </Card>
 
       {isLoading ? (
         viewMode === "table" ? <TableSkeleton /> : <CardGridSkeleton />
@@ -669,7 +804,17 @@ function TasksContent({ currentUser }) {
                 : ""
             }
           />
-          <Pagination page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPage(1);
+              setPageSize(size);
+            }}
+          />
         </>
       ) : (
         <>
@@ -678,7 +823,17 @@ function TasksContent({ currentUser }) {
               <TaskGridCard key={t.id} t={t} actions={renderTaskActions(t)} />
             ))}
           </div>
-          <Pagination page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPage(1);
+              setPageSize(size);
+            }}
+          />
         </>
       )}
 

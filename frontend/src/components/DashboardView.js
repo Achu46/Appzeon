@@ -55,17 +55,17 @@ export default function DashboardView({ endpoint, subtitle }) {
             Cached · 30s sync
           </span>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
           {endpoint !== "/api/dashboards/developer" ? (
-            <Link href="/projects">
-              <Button variant="secondary" size="sm">
+            <Link href="/projects" className="flex-1 sm:flex-initial">
+              <Button variant="secondary" size="sm" className="w-full sm:w-auto">
                 <FolderKanban className="h-4 w-4" />
                 Projects
               </Button>
             </Link>
           ) : null}
-          <Link href="/tasks">
-            <Button size="sm">
+          <Link href="/tasks" className="flex-1 sm:flex-initial">
+            <Button size="sm" className="w-full sm:w-auto">
               <ListChecks className="h-4 w-4" />
               {endpoint === "/api/dashboards/developer" ? "My Tasks" : "View Tasks"}
             </Button>
@@ -74,16 +74,16 @@ export default function DashboardView({ endpoint, subtitle }) {
       </div>
 
       {endpoint === "/api/dashboards/developer" && data.in_progress_tasks > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-foreground">
-          <div className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-blue-500 animate-pulse" />
-            <span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-foreground">
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            <span className="mt-1.5 sm:mt-0 h-2.5 w-2.5 rounded-full bg-blue-500 animate-pulse shrink-0" />
+            <span className="break-words">
               You currently have <strong>{data.in_progress_tasks}</strong> active task
               {data.in_progress_tasks > 1 ? "s" : ""} <strong>In Progress</strong>.
             </span>
           </div>
-          <Link href="/tasks">
-            <Button size="sm" variant="primary">
+          <Link href="/tasks" className="w-full sm:w-auto shrink-0">
+            <Button size="sm" variant="primary" className="w-full sm:w-auto">
               Open My Tasks
             </Button>
           </Link>
@@ -177,23 +177,23 @@ export default function DashboardView({ endpoint, subtitle }) {
           ) : (
             <div className="space-y-2.5">
               {upcomingOrOverdue.map((task) => (
-                <Link
+                  <Link
                   key={task.id}
                   href={`/tasks/${task.id}`}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-surface-2/40 p-3 hover:bg-surface-2 transition-colors"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-xl border border-border/70 bg-surface-2/40 p-3 hover:bg-surface-2 transition-colors"
                 >
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground truncate">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground break-words sm:truncate">
                       {task.title}
                     </p>
-                    <p className="text-xs text-muted mt-0.5 truncate">
+                    <p className="text-xs text-muted mt-0.5 break-words sm:truncate">
                       {task.project_name || `Project #${task.project_id}`} · Due{" "}
                       <span className={task.is_overdue ? "text-red-500 font-semibold" : ""}>
                         {task.due_date || "No deadline"}
                       </span>
                     </p>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                     <Badge label={task.priority} />
                     {task.is_overdue ? <Badge label="Overdue" /> : <Badge label={task.status} />}
                   </div>
@@ -220,18 +220,18 @@ export default function DashboardView({ endpoint, subtitle }) {
               {recentLogs.map((log) => (
                 <li key={log.id} className="ml-4">
                   <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full border-2 border-surface bg-primary" />
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
                     <Link
                       href={`/tasks/${log.task_id}`}
-                      className="text-xs font-semibold text-foreground hover:text-primary hover:underline truncate"
+                      className="text-xs font-semibold text-foreground hover:text-primary hover:underline break-words sm:truncate min-w-0"
                     >
                       {log.task_title || `Task #${log.task_id}`} · {log.action}
                     </Link>
-                    <span className="text-[11px] text-muted">
+                    <span className="text-[11px] text-muted shrink-0">
                       {new Date(log.created_at).toLocaleString()}
                     </span>
                   </div>
-                  <p className="text-xs text-muted mt-0.5">
+                  <p className="text-xs text-muted mt-0.5 break-words">
                     {log.actor_name || "System"}
                     {log.old_value || log.new_value ? (
                       <>

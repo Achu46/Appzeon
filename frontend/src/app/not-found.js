@@ -30,8 +30,8 @@ export default function NotFoundPage() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-16">
-        <div className="relative w-full max-w-lg rounded-3xl border border-border bg-surface p-8 sm:p-10 text-center shadow-xl overflow-hidden">
+      <main className="flex-1 flex items-center justify-center px-4 py-12 sm:py-16">
+        <div className="relative w-full max-w-lg rounded-3xl border border-border bg-surface p-6 sm:p-10 text-center shadow-xl overflow-hidden">
           <div
             className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-indigo-500/15 blur-3xl"
             aria-hidden="true"
@@ -59,17 +59,17 @@ export default function NotFoundPage() {
               have access to this route.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3 w-full">
+            <div className="mt-7 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 w-full">
               {dashHref ? (
-                <Link href={dashHref}>
-                  <Button size="lg">
+                <Link href={dashHref} className="w-full sm:w-auto">
+                  <Button size="lg" className="w-full sm:w-auto">
                     <LayoutDashboard className="h-4 w-4" />
                     Go to Dashboard
                   </Button>
                 </Link>
               ) : (
-                <Link href="/">
-                  <Button size="lg">
+                <Link href="/" className="w-full sm:w-auto">
+                  <Button size="lg" className="w-full sm:w-auto">
                     <Home className="h-4 w-4" />
                     Back to Home
                   </Button>
@@ -79,7 +79,7 @@ export default function NotFoundPage() {
               <button
                 type="button"
                 onClick={() => window.history.back()}
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-surface-2 px-5 text-sm font-semibold text-foreground hover:opacity-90 transition-opacity focus-ring"
+                className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-border bg-surface-2 px-5 text-sm font-semibold text-foreground hover:opacity-90 transition-opacity focus-ring"
               >
                 <ArrowLeft className="h-4 w-4 stroke-[1.8]" />
                 Go Back

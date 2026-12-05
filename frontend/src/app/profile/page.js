@@ -185,7 +185,7 @@ function ProfileContent({ initialUser, onUpdated }) {
       ) : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="flex flex-col items-center text-center p-6">
+        <Card className="flex flex-col items-center text-center p-4 sm:p-6">
           <div className="relative">
             <Avatar name={initialUser.name} src={avatarUrl} size="xl" />
             <button
@@ -193,7 +193,7 @@ function ProfileContent({ initialUser, onUpdated }) {
               disabled={uploadingPhoto}
               onClick={() => fileInputRef.current?.click()}
               aria-label="Upload profile picture"
-              className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full primary-gradient text-white shadow-md ring-2 ring-surface hover:opacity-95 focus-ring disabled:opacity-50"
+              className="absolute -bottom-1 -right-1 flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-full primary-gradient text-white shadow-md ring-2 ring-surface hover:opacity-95 focus-ring disabled:opacity-50"
             >
               <Camera className="h-4 w-4 stroke-[2]" />
             </button>
@@ -207,8 +207,8 @@ function ProfileContent({ initialUser, onUpdated }) {
             className="hidden"
           />
 
-          <h2 className="mt-4 text-lg font-bold text-foreground">{initialUser.name}</h2>
-          <p className="text-sm text-muted mb-3">{initialUser.email}</p>
+          <h2 className="mt-4 text-lg font-bold text-foreground break-words max-w-full">{initialUser.name}</h2>
+          <p className="text-sm text-muted mb-3 break-all max-w-full">{initialUser.email}</p>
           <Badge label={initialUser.role} />
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
@@ -247,7 +247,7 @@ function ProfileContent({ initialUser, onUpdated }) {
           </p>
         </Card>
 
-        <Card className="lg:col-span-2 p-6">
+        <Card className="lg:col-span-2 p-4 sm:p-6">
           <h3 className="text-base font-bold text-foreground mb-4">Account Settings</h3>
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
@@ -278,7 +278,7 @@ function ProfileContent({ initialUser, onUpdated }) {
               />
             </div>
 
-            <Button type="submit" loading={saving}>
+            <Button type="submit" loading={saving} className="w-full sm:w-auto">
               Save Changes
             </Button>
           </form>
