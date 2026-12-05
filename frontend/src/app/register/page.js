@@ -79,15 +79,16 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col-reverse lg:grid lg:grid-cols-2">
-      {/* LEFT (Desktop) / BOTTOM (Mobile): Showcase Panel */}
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-background text-foreground flex flex-col-reverse lg:grid lg:grid-cols-2">
+      {/* LEFT (Desktop, Fixed) / BOTTOM (Mobile): Showcase Panel */}
       <AuthShowcasePanel
         headline="Join your engineering team in seconds."
         subtext="Public registration creates a Developer workspace account. Admins can upgrade roles anytime."
+        className="lg:h-full"
       />
 
-      {/* RIGHT (Desktop) / TOP (Mobile): Registration Form */}
-      <div className="flex flex-col justify-between p-4 sm:p-10 lg:p-14">
+      {/* RIGHT (Desktop, Scrollable) / TOP (Mobile): Registration Form */}
+      <div className="flex flex-col justify-between p-4 sm:p-10 lg:p-12 lg:h-full lg:overflow-y-auto">
         <div className="flex items-center justify-between gap-3">
           <Link
             href="/"

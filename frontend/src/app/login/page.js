@@ -54,9 +54,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground grid grid-cols-1 lg:grid-cols-2">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-background text-foreground grid grid-cols-1 lg:grid-cols-2">
       {/* LEFT: Login Form */}
-      <div className="flex flex-col justify-between p-4 sm:p-10 lg:p-14">
+      <div className="flex flex-col justify-between p-4 sm:p-10 lg:p-12 lg:h-full lg:overflow-y-auto">
         <div className="flex items-center justify-between gap-3">
           <Link
             href="/"
@@ -112,7 +112,7 @@ export default function LoginPage() {
               {...register("password")}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div className="flex items-center text-sm">
               <label className="inline-flex items-center gap-2 text-muted cursor-pointer">
                 <input
                   type="checkbox"
@@ -121,7 +121,6 @@ export default function LoginPage() {
                 />
                 <span>Remember me</span>
               </label>
-              <span className="text-xs text-muted">JWT protected session</span>
             </div>
 
             <Button
@@ -145,13 +144,11 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <p className="text-xs text-muted text-center lg:text-left break-words">
-          Demo: admin@appzeon.com / Admin123! · pm@appzeon.com / Manager123! · dev1@appzeon.com / Dev123!
-        </p>
+        <div aria-hidden="true" className="hidden lg:block h-2" />
       </div>
 
-      {/* RIGHT: Feature Showcase */}
-      <AuthShowcasePanel />
+      {/* RIGHT: Feature Showcase (Fixed on desktop) */}
+      <AuthShowcasePanel className="lg:h-full" />
     </div>
   );
 }
