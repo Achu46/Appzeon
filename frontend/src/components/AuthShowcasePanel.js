@@ -44,7 +44,7 @@ export default function AuthShowcasePanel({
 }) {
   return (
     <div
-      className={`relative flex flex-col justify-between overflow-hidden primary-gradient p-6 sm:p-8 lg:p-8 xl:p-10 lg:h-full text-white ${className}`}
+      className={`relative hidden lg:flex flex-col justify-between overflow-hidden primary-gradient p-6 sm:p-8 lg:p-8 xl:p-10 lg:h-full text-white ${className}`}
     >
       <div
         className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10 blur-3xl"

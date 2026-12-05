@@ -79,8 +79,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-background text-foreground flex flex-col-reverse lg:grid lg:grid-cols-2">
-      {/* LEFT (Desktop, Fixed) / BOTTOM (Mobile): Showcase Panel */}
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-background text-foreground grid grid-cols-1 lg:grid-cols-2">
+      {/* LEFT (Desktop only, Fixed): Showcase Panel */}
       <AuthShowcasePanel
         headline="Join your engineering team in seconds."
         subtext="Public registration creates a Developer workspace account. Admins can upgrade roles anytime."

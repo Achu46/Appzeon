@@ -144,7 +144,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div aria-hidden="true" className="hidden lg:block h-2" />
+        <div aria-hidden="true" className="h-2" />
       </div>
 
       {/* RIGHT: Feature Showcase (Fixed on desktop) */}
