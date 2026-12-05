@@ -32,10 +32,19 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> List[str]:
-        """Parse comma-separated CORS origins."""
+        """Parse comma-separated CORS origins and normalize trailing slashes."""
         if not self.CORS_ORIGINS:
             return ["*"]
-        origins = [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+        origins = [
+            origin.strip().rstrip("/")
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
+        if "*" in origins:
+            return ["*"]
+        for local_origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
+            if local_origin not in origins:
+                origins.append(local_origin)
         return origins or ["*"]
 
 

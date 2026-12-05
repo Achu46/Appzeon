@@ -1,7 +1,11 @@
 import axios from "axios";
 import { clearAuth, getToken } from "./auth";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+)
+  .trim()
+  .replace(/\/+$/, "");
 
 const api = axios.create({
   baseURL: API_BASE_URL,
